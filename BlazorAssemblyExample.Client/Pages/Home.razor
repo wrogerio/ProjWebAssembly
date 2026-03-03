@@ -1,0 +1,61 @@
+﻿@page "/"
+
+<PageTitle>BlazorAssembly Example</PageTitle>
+
+<div class="container py-4">
+  <div class="text-center mb-5">
+    <h1 class="display-5 fw-bold">BlazorAssembly Example</h1>
+    <p class="lead text-muted">
+      Projeto de referência com arquitetura em camadas, SOLID e boas práticas .NET.
+    </p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-md-5">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body text-center p-4">
+          <div class="fs-1 mb-3">🏷️</div>
+          <h4 class="card-title">Categorias</h4>
+          <p class="card-text text-muted">
+            Gerencie as categorias do catálogo de produtos.
+            Crie, edite, ative e desative categorias.
+          </p>
+          <a href="/categorias" class="btn btn-primary">
+            Ir para Categorias
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body text-center p-4">
+          <div class="fs-1 mb-3">📦</div>
+          <h4 class="card-title">Produtos</h4>
+          <p class="card-text text-muted">
+            Gerencie o catálogo de produtos com controle
+            de preço, estoque e categoria.
+          </p>
+          <a href="/produtos" class="btn btn-primary">
+            Ir para Produtos
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-5" />
+  <div class="row text-center g-3">
+    <div class="col-md-4">
+      <h6 class="fw-semibold">🏛️ Domain Layer</h6>
+      <small class="text-muted">Entidades, regras de negócio, interfaces de repositório</small>
+    </div>
+    <div class="col-md-4">
+      <h6 class="fw-semibold">⚙️ Application Layer</h6>
+      <small class="text-muted">Serviços de aplicação, DTOs, AutoMapper</small>
+    </div>
+    <div class="col-md-4">
+      <h6 class="fw-semibold">🗄️ Infrastructure Layer</h6>
+      <small class="text-muted">EF Core, Repositórios, Unit of Work</small>
+    </div>
+  </div>
+</div>

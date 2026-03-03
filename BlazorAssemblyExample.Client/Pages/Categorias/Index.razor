@@ -1,0 +1,150 @@
+@page "/categorias"
+@using BlazorAssemblyExample.Client.Services.Interfaces
+@using BlazorAssemblyExample.Shared.DTOs
+@inject ICategoriaClientService CategoriaService
+@inject NavigationManager Nav
+
+<PageTitle>Categorias</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-tags-fill"></i> Categorias</h2>
+        <a href="/categorias/novo" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nova Categoria
+        </a>
+    </div>
+
+    @if (_carregando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2">Carregando...</p>
+        </div>
+    }
+    else if (_erro is not null)
+    {
+        <div class="alert alert-danger">@_erro</div>
+    }
+    else if (!_categorias.Any())
+    {
+        <div class="alert alert-info">Nenhuma categoria cadastrada.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th>Status</th>
+                        <th>Criado em</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var cat in _categorias)
+                    {
+                        <tr>
+                            <td>@cat.Nome</td>
+                            <td>@(cat.Descricao ?? "-")</td>
+                            <td>
+                                <span class="badge @(cat.Ativo ? "bg-success" : "bg-secondary")">
+                                    @(cat.Ativo ? "Ativa" : "Inativa")
+                                </span>
+                            </td>
+                            <td>@cat.CriadoEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center">
+                                <a href="/categorias/editar/@cat.Id" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (cat.Ativo)
+                                {
+                                    <button class="btn btn-sm btn-outline-warning me-1" title="Desativar"
+                                            @onclick="() => DesativarAsync(cat.Id)">
+                                        <i class="bi bi-toggle-on"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-success me-1" title="Ativar"
+                                            @onclick="() => AtivarAsync(cat.Id)">
+                                        <i class="bi bi-toggle-off"></i>
+                                    </button>
+                                }
+                                <button class="btn btn-sm btn-outline-danger" title="Excluir"
+                                        @onclick="() => ConfirmarRemocaoAsync(cat)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (_categoriaParaRemover is not null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,.5)">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Exclusão</h5>
+                </div>
+                <div class="modal-body">
+                    Deseja realmente excluir a categoria <strong>@_categoriaParaRemover.Nome</strong>?
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CancelarRemocao">Cancelar</button>
+                    <button class="btn btn-danger" @onclick="RemoverAsync">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<CategoriaDto> _categorias = [];
+    private bool _carregando = true;
+    private string? _erro;
+    private CategoriaDto? _categoriaParaRemover;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CarregarAsync();
+    }
+
+    private async Task CarregarAsync()
+    {
+        _carregando = true;
+        _erro = null;
+        try { _categorias = await CategoriaService.ObterTodasAsync(); }
+        catch (Exception ex) { _erro = $"Erro ao carregar categorias: {ex.Message}"; }
+        finally { _carregando = false; }
+    }
+
+    private async Task AtivarAsync(Guid id)
+    {
+        await CategoriaService.AtivarAsync(id);
+        await CarregarAsync();
+    }
+
+    private async Task DesativarAsync(Guid id)
+    {
+        await CategoriaService.DesativarAsync(id);
+        await CarregarAsync();
+    }
+
+    private void ConfirmarRemocaoAsync(CategoriaDto cat) => _categoriaParaRemover = cat;
+    private void CancelarRemocao() => _categoriaParaRemover = null;
+
+    private async Task RemoverAsync()
+    {
+        if (_categoriaParaRemover is null) return;
+        await CategoriaService.RemoverAsync(_categoriaParaRemover.Id);
+        _categoriaParaRemover = null;
+        await CarregarAsync();
+    }
+}

@@ -1,0 +1,154 @@
+@page "/produtos/novo"
+@page "/produtos/editar/{Id:guid}"
+@using BlazorAssemblyExample.Client.Services.Interfaces
+@using BlazorAssemblyExample.Shared.DTOs
+@inject IProdutoClientService ProdutoService
+@inject ICategoriaClientService CategoriaService
+@inject NavigationManager Nav
+
+<PageTitle>@(_isEdicao ? "Editar Produto" : "Novo Produto")</PageTitle>
+
+<div class="container" style="max-width:640px">
+  <div class="d-flex align-items-center mb-4 gap-2">
+    <a href="/produtos" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Voltar
+    </a>
+    <h3 class="mb-0">@(_isEdicao ? "Editar Produto" : "Novo Produto")</h3>
+  </div>
+
+  @if (_carregando)
+  {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  }
+  else
+  {
+    @if (_mensagemErro is not null)
+    {
+      <div class="alert alert-danger alert-dismissible">
+        @_mensagemErro
+        <button type="button" class="btn-close" @onclick="() => _mensagemErro = null"></button>
+      </div>
+    }
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <EditForm Model="_form" OnValidSubmit="SalvarAsync">
+          <DataAnnotationsValidator />
+          <ValidationSummary class="text-danger" />
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nome *</label>
+            <InputText @bind-Value="_form.Nome" class="form-control" placeholder="Nome do produto" />
+            <ValidationMessage For="() => _form.Nome" class="text-danger small" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Descrição</label>
+            <InputTextArea @bind-Value="_form.Descricao" class="form-control" rows="3"                              placeholder="Descrição opcional" />
+            <ValidationMessage For="() => _form.Descricao" class="text-danger small" />
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Preço (R$) *</label>
+              <InputNumber @bind-Value="_form.Preco" class="form-control" />
+              <ValidationMessage For="() => _form.Preco" class="text-danger small" />
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-semibold">Qtd. em Estoque *</label>
+              <InputNumber @bind-Value="_form.QuantidadeEmEstoque" class="form-control" />
+              <ValidationMessage For="() => _form.QuantidadeEmEstoque" class="text-danger small" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Categoria *</label>
+            <InputSelect @bind-Value="_form.CategoriaId" class="form-select">
+              <option value="">-- Selecione --</option>
+              @foreach (var cat in _categorias)
+              {
+                <option value="@cat.Id">@cat.Nome</option>
+              }
+            </InputSelect>
+            <ValidationMessage For="() => _form.CategoriaId" class="text-danger small" />
+          </div>
+
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="/produtos" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary" disabled="@_salvando">
+              @if (_salvando)
+              {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              }
+              Salvar
+            </button>
+          </div>
+        </EditForm>
+      </div>
+    </div>
+  }
+</div>
+
+@code {
+  [Parameter] public Guid? Id { get; set; }
+
+  private CreateProdutoDto _form = new();
+  private List<CategoriaDto> _categorias = [];
+  private bool _isEdicao => Id.HasValue;
+  private bool _carregando = true;
+  private bool _salvando;
+  private string? _mensagemErro;
+
+  protected override async Task OnInitializedAsync()
+  {
+    _categorias = await CategoriaService.ObterTodasAsync();
+
+    if (_isEdicao)
+    {
+      var produto = await ProdutoService.ObterPorIdAsync(Id!.Value);
+      if (produto is not null)
+        _form = new CreateProdutoDto
+        {
+          Nome = produto.Nome,
+          Descricao = produto.Descricao,
+          Preco = produto.Preco,
+          QuantidadeEmEstoque = produto.QuantidadeEmEstoque,
+          CategoriaId = produto.CategoriaId
+        };
+    }
+    _carregando = false;
+  }
+
+  private async Task SalvarAsync()
+  {
+    _salvando = true;
+    _mensagemErro = null;
+    try
+    {
+      if (_isEdicao)
+      {
+        var dto = new UpdateProdutoDto
+        {
+          Nome = _form.Nome,
+          Descricao = _form.Descricao,
+          Preco = _form.Preco,
+          QuantidadeEmEstoque = _form.QuantidadeEmEstoque,
+          CategoriaId = _form.CategoriaId
+        };
+        var result = await ProdutoService.AtualizarAsync(Id!.Value, dto);
+        if (result is not null) Nav.NavigateTo("/produtos");
+        else _mensagemErro = "Erro ao atualizar produto.";
+      }
+      else
+      {
+        var result = await ProdutoService.CriarAsync(_form);
+        if (result is not null) Nav.NavigateTo("/produtos");
+        else _mensagemErro = "Erro ao criar produto.";
+      }
+    }
+    catch (Exception ex) { _mensagemErro = ex.Message; }
+    finally { _salvando = false; }
+  }
+}

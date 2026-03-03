@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/01_Web_Api/">
+    <Project Path="BlazorAssemblyExample.API/BlazorAssemblyExample.API.csproj" />
+  </Folder>
+  <Folder Name="/02_Web_Client/">
+    <Project Path="BlazorAssemblyExample.Client/BlazorAssemblyExample.Client.csproj" />
+  </Folder>
+  <Folder Name="/03_Domain/">
+    <Project Path="BlazorAssemblyExample.Domain/BlazorAssemblyExample.Domain.csproj" />
+  </Folder>
+  <Folder Name="/04_Application/">
+    <Project Path="BlazorAssemblyExample.Application/BlazorAssemblyExample.Application.csproj" />
+  </Folder>
+  <Folder Name="/05_Infra/">
+    <Project Path="BlazorAssemblyExample.Infrastructure/BlazorAssemblyExample.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/06_Shared/">
+    <Project Path="BlazorAssemblyExample.Shared/BlazorAssemblyExample.Shared.csproj" />
+  </Folder>
+</Solution>
