@@ -1,0 +1,11 @@
+:root {
+    --vz-primary: #0c6ab6;
+    --vz-primary-light: #1f80ce;
+    --vz-primary-rgb: 12, 106, 182;
+    --vz-primary-bg-subtle: rgba(6, 107, 94, 0.15);
+    --vz-primary-border-subtle: rgba(6, 107, 94, 0.3);
+
+    .text-primary {
+        color: var(--vz-primary-light) !important;
+    }
+}

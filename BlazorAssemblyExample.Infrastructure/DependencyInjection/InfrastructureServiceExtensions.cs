@@ -1,7 +1,6 @@
 using BlazorAssemblyExample.Domain.Entities;
 using BlazorAssemblyExample.Domain.Interfaces;
 using BlazorAssemblyExample.Infrastructure.Data;
-using BlazorAssemblyExample.Infrastructure.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -16,14 +15,11 @@ public static class InfrastructureServiceExtensions
     /// Registra o DbContext com banco de dados InMemory e os repositórios.
     /// Substitua UseInMemoryDatabase por UseSqlServer/UseNpgsql em produção.
     /// </summary>
-    public static IServiceCollection AddInfrastructureServices(
-        this IServiceCollection services,
-        string? connectionString = null)
+    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, string? connectionString = null)
     {
         // Para produção, substitua UseInMemoryDatabase por um provedor relacional,
         // ex: options.UseSqlServer(connectionString) após instalar o pacote EF Core SqlServer
-        services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("BlazorAssemblyExampleDb"));
-
+        services.AddDbContext<AppDbContext>(options => options.UseSqlServer("IgecexIDConnectionString"));
         services.AddScoped<IUnitOfWork, UnitOfWork.UnitOfWork>();
 
         return services;
@@ -34,14 +30,14 @@ public static class InfrastructureServiceExtensions
     /// </summary>
     public static async Task SeedDatabaseAsync(IServiceProvider serviceProvider)
     {
-        using var scope = serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        using IServiceScope scope = serviceProvider.CreateScope();
+        AppDbContext context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         if (await context.Categorias.AnyAsync()) return;
 
-        var eletronicos = Categoria.Criar("Eletrônicos", "Produtos eletrônicos em geral");
-        var informatica = Categoria.Criar("Informática", "Computadores, notebooks e periféricos");
-        var escritorio = Categoria.Criar("Escritório", "Materiais de escritório");
+        Categoria eletronicos = Categoria.Criar("Eletrônicos", "Produtos eletrônicos em geral");
+        Categoria informatica = Categoria.Criar("Informática", "Computadores, notebooks e periféricos");
+        Categoria escritorio = Categoria.Criar("Escritório", "Materiais de escritório");
 
         await context.Categorias.AddRangeAsync(eletronicos, informatica, escritorio);
 
